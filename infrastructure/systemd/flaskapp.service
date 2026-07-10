@@ -1,0 +1,13 @@
+[Unit]
+Description=Flask App - Python
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/flaskapp
+Environment="PATH=/home/ubuntu/flaskenv/bin"
+ExecStart=/home/ubuntu/flaskenv/bin/gunicorn --bind 0.0.0.0:5000 app:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

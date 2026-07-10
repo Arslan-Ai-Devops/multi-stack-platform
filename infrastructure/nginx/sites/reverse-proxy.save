@@ -1,0 +1,72 @@
+server {
+    listen 80;
+    server_name arslanaips.online www.arslanaips.online;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name arslanaips.online www.arslanaips.online;
+
+    ssl_certificate /etc/letsencrypt/live/arslanaips.online/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/arslanaips.online/privkey.pem;
+
+    # ─── URL Based Routing ───
+    location /node/ {
+        proxy_pass http://3.27.50.92:3000/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location /python/ {
+        proxy_pass http://13.223.230.28:5000/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location /java/ {
+        proxy_pass http://44.213.112.156:8080/myapp/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location /apache/ {
+        proxy_pass http://3.238.142.140:8081/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # ─── Context Based Routing ───
+    location /api/ {
+        proxy_pass http://35.170.59.14:3000/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        add_header X-Context "API-Service";
+    }
+
+    location /app/ {
+        proxy_pass http://34.201.210.255:5000/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        add_header X-Context "App-Service";
+    }
+
+    location /service/ {
+        proxy_pass http://3.235.59.191:8080/myapp/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        add_header X-Context "Java-Service";
+    }
+
+    location /static/ {
+        root /var/www;
+        add_header X-Context "Static-Files";
+    }
+
+    location /media/ {
+        proxy_pass http://3.238.142.140:8081/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        add_header X-Context "Media-Service";
+    }
+}
